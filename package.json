@@ -1,0 +1,26 @@
+{
+  "name": "basecamp-mcp-server",
+  "version": "0.1.0",
+  "description": "MCP server for Basecamp integration with Memex",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test-connection.js",
+    "test:endpoints": "node test-endpoints.js",
+    "setup": "node get-token.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^0.6.0",
+    "dotenv": "^16.0.3",
+    "node-fetch": "^3.3.0",
+    "open": "^10.1.2"
+  },
+  "type": "module",
+  "keywords": [
+    "mcp",
+    "basecamp",
+    "memex"
+  ],
+  "author": "Sam Kennedy",
+  "license": "MIT"
+}
