@@ -1,51 +1,65 @@
-export const tool = {
-  name: 'createTodo',
-  description: 'Creates a new todo in a todo list',
-  inputSchema: {
-    type: 'object',
-    properties: {
-      projectId: {
-        type: 'string',
-        description: 'The ID of the project'
+import { BaseTool } from '../BaseTool.js';
+
+export default class CreateTodoTool extends BaseTool {
+  static metadata = {
+    name: 'createTodo',
+    description: 'Creates a new todo in a todo list'
+  };
+
+  static getInputSchema() {
+    // Don't include base schema properties for create operations
+    return {
+      type: 'object',
+      properties: {
+        projectId: {
+          type: 'string',
+          description: 'The ID of the project'
+        },
+        todoListId: {
+          type: 'string',
+          description: 'The ID of the todo list'
+        },
+        content: {
+          type: 'string',
+          description: 'The content of the todo'
+        },
+        description: {
+          type: 'string',
+          description: 'Optional HTML description'
+        },
+        assigneeIds: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Array of person IDs to assign'
+        },
+        completionSubscriberIds: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Array of person IDs to notify on completion'
+        },
+        notify: {
+          type: 'boolean',
+          description: 'Whether to notify assignees'
+        },
+        dueOn: {
+          type: 'string',
+          description: 'Due date in YYYY-MM-DD format'
+        },
+        startsOn: {
+          type: 'string',
+          description: 'Start date in YYYY-MM-DD format'
+        }
       },
-      todoListId: {
-        type: 'string',
-        description: 'The ID of the todo list'
-      },
-      content: {
-        type: 'string',
-        description: 'The content of the todo'
-      },
-      description: {
-        type: 'string',
-        description: 'Optional HTML description'
-      },
-      assigneeIds: {
-        type: 'array',
-        items: { type: 'string' },
-        description: 'Array of person IDs to assign'
-      },
-      completionSubscriberIds: {
-        type: 'array',
-        items: { type: 'string' },
-        description: 'Array of person IDs to notify on completion'
-      },
-      notify: {
-        type: 'boolean',
-        description: 'Whether to notify assignees'
-      },
-      dueOn: {
-        type: 'string',
-        description: 'Due date in YYYY-MM-DD format'
-      },
-      startsOn: {
-        type: 'string',
-        description: 'Start date in YYYY-MM-DD format'
-      }
-    },
-    required: ['projectId', 'todoListId', 'content']
-  },
-  handler: async (args, basecampRequest) => {
+      required: ['projectId', 'todoListId', 'content']
+    };
+  }
+
+  getDefaultFields() {
+    // For create operations, we typically want to return the full created object
+    return [];
+  }
+
+  async execute(args, basecampRequest) {
     if (!args?.projectId || !args?.todoListId || !args?.content) {
       throw new Error('projectId, todoListId, and content are required');
     }
@@ -73,6 +87,7 @@ export const tool = {
       }
     );
     
+    // For create operations, apply standard formatting but typically return more fields
     return { todo };
   }
-};
+}

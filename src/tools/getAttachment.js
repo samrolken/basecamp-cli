@@ -1,25 +1,40 @@
-export const tool = {
-  name: 'getAttachment',
-  description: 'Download or access file attachments from Basecamp content',
-  inputSchema: {
-    type: 'object',
-    properties: {
-      attachmentUrl: {
-        type: 'string',
-        description: 'The full URL of the attachment to download'
+import { BaseTool } from '../BaseTool.js';
+
+export default class GetAttachmentTool extends BaseTool {
+  static metadata = {
+    name: 'getAttachment',
+    description: 'Download or access file attachments from Basecamp content'
+  };
+
+  static getInputSchema() {
+    return {
+      type: 'object',
+      properties: {
+        attachmentUrl: {
+          type: 'string',
+          description: 'The full URL of the attachment to download'
+        },
+        attachmentId: {
+          type: 'string',
+          description: 'The ID of the attachment (alternative to URL)'
+        },
+        projectId: {
+          type: 'string',
+          description: 'The ID of the project (required when using attachmentId)'
+        },
+        ...BaseTool.getInputSchema().properties
       },
-      attachmentId: {
-        type: 'string',
-        description: 'The ID of the attachment (alternative to URL)'
-      },
-      projectId: {
-        type: 'string',
-        description: 'The ID of the project (required when using attachmentId)'
-      }
-    },
-    required: ['attachmentUrl']
-  },
-  handler: async (args, basecampRequest) => {
+      required: ['attachmentUrl']
+    };
+  }
+
+  getDefaultFields() {
+    return ['id', 'title', 'filename', 'byte_size', 'content_type', 
+            'created_at', 'updated_at', 'url', 'app_url', 'download_url',
+            'preview_url', 'creator'];
+  }
+
+  async execute(args, basecampRequest) {
     if (!args?.attachmentUrl && !args?.attachmentId) {
       throw new Error('Either attachmentUrl or attachmentId is required');
     }
@@ -49,6 +64,5 @@ export const tool = {
     }
     
     const attachment = await basecampRequest(url);
-    return { attachment };
-  }
-};
+    return { attachment: this.formatResponse(attachment, args) };  }
+}

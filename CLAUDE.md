@@ -17,6 +17,9 @@ npm run setup
 # Test Basecamp API connection
 npm test
 
+# Test specific endpoints
+npm run test:endpoints
+
 # Run the MCP server
 npm start
 ```
@@ -26,41 +29,63 @@ npm start
 ### Plugin-Based Tool System
 - Each Basecamp operation is a self-contained tool in `/src/tools/`
 - Tools are dynamically loaded at runtime - no registration required
-- To add a new tool, simply create a new file in `/src/tools/` following this pattern:
+- All tools use the BaseTool class pattern:
 
 ```javascript
-export const tool = {
-  name: 'toolName',
-  description: 'What this tool does',
-  inputSchema: {
-    type: 'object',
-    properties: {
-      // Define parameters here
-    },
-    required: ['requiredParams']
-  },
-  handler: async (args, basecampRequest) => {
-    const response = await basecampRequest('/endpoint', {
-      method: 'GET/POST/PUT/DELETE',
-      body: args // for POST/PUT
-    });
-    return response;
+import { BaseTool } from '../BaseTool.js';
+
+export default class MyTool extends BaseTool {
+  static metadata = {
+    name: 'myTool',
+    description: 'What this tool does'
+  };
+
+  static getInputSchema() {
+    const baseSchema = super.getInputSchema();
+    return {
+      ...baseSchema,
+      properties: {
+        ...baseSchema.properties,
+        customParam: { type: 'string', description: 'Custom parameter' }
+      },
+      required: ['customParam']
+    };
   }
-};
+
+  getDefaultFields() {
+    return ['id', 'name', 'status']; // Fields to return by default
+  }
+
+  async execute(args, basecampRequest) {
+    const response = await basecampRequest('/endpoint');
+    return this.formatResponse(response, args);
+  }
+}
 ```
 
 ### Key Components
 - `server.js`: Main MCP server entry point (~100 lines)
 - `src/tools/index.js`: Tool loader and registry
+- `src/BaseTool.js`: Base class providing standardized response formatting with 3 modes:
+  - **Default**: Returns only essential fields defined by each tool
+  - **Custom**: Returns only fields specified in `fields` parameter
+  - **Verbose**: Returns entire API response unchanged
+- `src/responseTransformer.js`: Legacy response transformer (still used by some tools)
 - `basecampRequest`: Helper function passed to all tools for authenticated API calls
 
 ## Development Guidelines
 
 ### Adding New Tools
 1. Create a new file in `/src/tools/` named after the operation (e.g., `createTodoList.js`)
-2. Export a `tool` object with name, description, inputSchema, and handler
+2. Extend `BaseTool` class for automatic response formatting
 3. Use the `basecampRequest` helper for all API calls
 4. Follow the existing error handling patterns
+
+### Response Formatting (BaseTool)
+All BaseTool-based tools automatically support these parameters:
+- `verbose`: Return full API response (default: false)
+- `fields`: Comma-separated list of specific fields to return
+- Tool-specific parameters get added to the base schema
 
 ### Testing Changes
 - Use `npm test` to verify API connectivity

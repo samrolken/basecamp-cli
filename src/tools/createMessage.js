@@ -1,43 +1,57 @@
-export const tool = {
-  name: 'createMessage',
-  description: 'Creates a new message in a message board',
-  inputSchema: {
-    type: 'object',
-    properties: {
-      projectId: {
-        type: 'string',
-        description: 'ID of the project (bucket)'
+import { BaseTool } from '../BaseTool.js';
+
+export default class CreateMessageTool extends BaseTool {
+  static metadata = {
+    name: 'createMessage',
+    description: 'Creates a new message in a message board'
+  };
+
+  static getInputSchema() {
+    // Don't include base schema properties for create operations
+    return {
+      type: 'object',
+      properties: {
+        projectId: {
+          type: 'string',
+          description: 'ID of the project (bucket)'
+        },
+        messageBoardId: {
+          type: 'string',
+          description: 'ID of the message board'
+        },
+        subject: {
+          type: 'string',
+          description: 'Subject/title of the message (required)'
+        },
+        content: {
+          type: 'string',
+          description: 'Content/body of the message (optional, supports HTML)'
+        },
+        categoryId: {
+          type: 'string',
+          description: 'Message type/category ID (optional)'
+        },
+        status: {
+          type: 'string',
+          enum: ['active'],
+          description: 'Set to "active" to publish immediately. Omit this parameter to create a draft (only visible to creator)'
+        },
+        subscriptions: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Array of people IDs to notify and subscribe (optional)'
+        }
       },
-      messageBoardId: {
-        type: 'string',
-        description: 'ID of the message board'
-      },
-      subject: {
-        type: 'string',
-        description: 'Subject/title of the message (required)'
-      },
-      content: {
-        type: 'string',
-        description: 'Content/body of the message (optional, supports HTML)'
-      },
-      categoryId: {
-        type: 'string',
-        description: 'Message type/category ID (optional)'
-      },
-      status: {
-        type: 'string',
-        enum: ['active'],
-        description: 'Set to "active" to publish immediately. Omit this parameter to create a draft (only visible to creator)'
-      },
-      subscriptions: {
-        type: 'array',
-        items: { type: 'string' },
-        description: 'Array of people IDs to notify and subscribe (optional)'
-      }
-    },
-    required: ['projectId', 'messageBoardId', 'subject']
-  },
-  handler: async (args, basecampRequest) => {
+      required: ['projectId', 'messageBoardId', 'subject']
+    };
+  }
+
+  getDefaultFields() {
+    // For create operations, we typically want to return the full created object
+    return [];
+  }
+
+  async execute(args, basecampRequest) {
     const { projectId, messageBoardId, subject, content, categoryId, status, subscriptions } = args;
     
     const requestBody = { subject };
@@ -67,6 +81,7 @@ export const tool = {
       body: JSON.stringify(requestBody)
     });
     
-    return { message: response };
+    // For create operations, apply standard formatting but typically return more fields
+    return { message: this.formatResponse(response, args) };
   }
-};
+}

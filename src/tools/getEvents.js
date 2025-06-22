@@ -1,57 +1,78 @@
-export const tool = {
-  name: 'getEvents',
-  description: 'Get events for a specific recording (message, document, todo, etc.)',
-  inputSchema: {
-    type: 'object',
-    properties: {
-      projectId: {
-        type: 'string',
-        description: 'The ID of the project'
+import { BaseTool } from '../BaseTool.js';
+
+export default class GetEventsTool extends BaseTool {
+  static metadata = {
+    name: 'getEvents',
+    description: 'Get events for a specific recording (message, document, todo, etc.)'
+  };
+
+  static getInputSchema() {
+    const baseSchema = super.getInputSchema();
+    return {
+      ...baseSchema,
+      properties: {
+        ...baseSchema.properties,
+        projectId: {
+          type: 'string',
+          description: 'The ID of the project'
+        },
+        recordingId: {
+          type: 'string',
+          description: 'The ID of the recording to get events for'
+        },
+        page: {
+          type: 'number',
+          description: 'Page number for pagination (default: 1)'
+        },
+        since: {
+          type: 'string',
+          description: 'ISO 8601 datetime to get events since (e.g., 2024-01-01T00:00:00Z)'
+        },
+        until: {
+          type: 'string',
+          description: 'ISO 8601 datetime to get events until (e.g., 2024-12-31T23:59:59Z)'
+        },
+        type: {
+          type: 'string',
+          description: 'Filter by specific event/recording type',
+          enum: ['Message', 'Document', 'Todo', 'Schedule::Entry', 'Upload', 'Comment', 'Vault', 'CardTable::Card']
+        },
+        creator: {
+          type: 'string',
+          description: 'Filter by creator person ID'
+        }
       },
-      recordingId: {
-        type: 'string',
-        description: 'The ID of the recording to get events for'
-      },
-      since: {
-        type: 'string',
-        description: 'ISO 8601 datetime to get events since (e.g., 2024-01-01T00:00:00Z)'
-      },
-      until: {
-        type: 'string',
-        description: 'ISO 8601 datetime to get events until (e.g., 2024-12-31T23:59:59Z)'
-      },
-      type: {
-        type: 'string',
-        description: 'Filter by specific event/recording type',
-        enum: ['Message', 'Document', 'Todo', 'Schedule::Entry', 'Upload', 'Comment', 'Vault', 'CardTable::Card']
-      },
-      creator: {
-        type: 'string',
-        description: 'Filter by creator person ID'
-      },
-      page: {
-        type: 'number',
-        description: 'Page number for pagination (default: 1)'
-      }
-    },
-    required: ['projectId', 'recordingId']
-  },
-  handler: async (args, basecampRequest) => {
+      required: ['projectId', 'recordingId']
+    };
+  }
+
+  getDefaultFields() {
+    return [
+      'id',
+      'action',
+      'created_at',
+      'creator',
+      'details',
+      'recording'
+    ];
+  }
+
+  async execute(args, basecampRequest) {
     if (!args?.projectId || !args?.recordingId) {
       throw new Error('projectId and recordingId are required');
     }
     
-    let url = `/buckets/${args.projectId}/recordings/${args.recordingId}/events.json`;
+    const { projectId, recordingId, page, since, until, type, creator } = args;
+    
+    let url = `/buckets/${projectId}/recordings/${recordingId}/events.json`;
     const queryParams = new URLSearchParams();
     
-    // Add query parameters for activity filtering
-    if (args.since) queryParams.append('since', args.since);
-    if (args.until) queryParams.append('until', args.until);
-    if (args.type) queryParams.append('type', args.type);
-    if (args.creator) queryParams.append('creator', args.creator);
-    if (args.page) queryParams.append('page', args.page.toString());
+    if (since) queryParams.append('since', since);
+    if (until) queryParams.append('until', until);
+    if (type) queryParams.append('type', type);
+    if (creator) queryParams.append('creator', creator);
+    if (page) queryParams.append('page', page.toString());
     
-    // Append query parameters if any exist
     const queryString = queryParams.toString();
     if (queryString) {
       url += `?${queryString}`;
@@ -59,18 +80,20 @@ export const tool = {
     
     const events = await basecampRequest(url);
     
-    // Return with metadata about the filtering applied
-    return { 
-      events,
+    // Return events with filter metadata
+    const result = {
+      events: this.formatResponse(events, args),
       filters: {
-        projectId: args.projectId,
-        recordingId: args.recordingId,
-        since: args.since,
-        until: args.until,
-        type: args.type,
-        creator: args.creator,
-        page: args.page || 1
+        projectId,
+        recordingId,
+        since,
+        until,
+        type,
+        creator,
+        page: page || 1
       }
     };
+    
+    return result;
   }
-};
+}

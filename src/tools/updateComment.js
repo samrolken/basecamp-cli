@@ -1,25 +1,55 @@
-export const tool = {
-  name: 'updateComment',
-  description: 'Updates an existing comment',
-  inputSchema: {
-    type: 'object',
-    properties: {
-      projectId: {
-        type: 'string',
-        description: 'ID of the project (bucket)'
+import { BaseTool } from '../BaseTool.js';
+
+export default class UpdateCommentTool extends BaseTool {
+  static metadata = {
+    name: 'updateComment',
+    description: 'Updates an existing comment'
+  };
+
+  static getInputSchema() {
+    return {
+      type: 'object',
+      properties: {
+        projectId: {
+          type: 'string',
+          description: 'ID of the project (bucket)'
+        },
+        commentId: {
+          type: 'string',
+          description: 'ID of the comment to update'
+        },
+        content: {
+          type: 'string',
+          description: 'New content of the comment (required, supports HTML)'
+        },
+        verbose: {
+          type: 'boolean',
+          description: 'Return full API response with all fields (default: false)',
+          default: false
+        },
+        fields: {
+          type: 'string',
+          description: 'Comma-separated list of fields to return (e.g., "id,name,status")'
+        }
       },
-      commentId: {
-        type: 'string',
-        description: 'ID of the comment to update'
-      },
-      content: {
-        type: 'string',
-        description: 'New content of the comment (required, supports HTML)'
-      }
-    },
-    required: ['projectId', 'commentId', 'content']
-  },
-  handler: async (args, basecampRequest) => {
+      required: ['projectId', 'commentId', 'content']
+    };
+  }
+
+  getDefaultFields() {
+    return [
+      'id',
+      'status',
+      'content',
+      'created_at',
+      'updated_at',
+      'creator',
+      'parent',
+      'url'
+    ];
+  }
+
+  async execute(args, basecampRequest) {
     const { projectId, commentId, content } = args;
     
     const requestBody = { content };
@@ -32,6 +62,6 @@ export const tool = {
       body: JSON.stringify(requestBody)
     });
     
-    return { comment: response };
+    return { comment: this.formatResponse(response, args) };
   }
-};
+}

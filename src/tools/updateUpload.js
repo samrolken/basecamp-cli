@@ -1,29 +1,64 @@
-export const tool = {
-  name: 'updateUpload',
-  description: 'Update upload description/name',
-  inputSchema: {
-    type: 'object',
-    properties: {
-      projectId: {
-        type: 'string',
-        description: 'The ID of the project'
+import { BaseTool } from '../BaseTool.js';
+
+export default class UpdateUploadTool extends BaseTool {
+  static metadata = {
+    name: 'updateUpload',
+    description: 'Update upload description/name'
+  };
+
+  static getInputSchema() {
+    return {
+      type: 'object',
+      properties: {
+        projectId: {
+          type: 'string',
+          description: 'The ID of the project'
+        },
+        uploadId: {
+          type: 'string',
+          description: 'The ID of the upload'
+        },
+        description: {
+          type: 'string',
+          description: 'Optional HTML description of the upload'
+        },
+        baseName: {
+          type: 'string',
+          description: 'Optional new file name for the upload (without extension)'
+        },
+        verbose: {
+          type: 'boolean',
+          description: 'Return full API response with all fields (default: false)',
+          default: false
+        },
+        fields: {
+          type: 'string',
+          description: 'Comma-separated list of fields to return (e.g., "id,name,status")'
+        }
       },
-      uploadId: {
-        type: 'string',
-        description: 'The ID of the upload'
-      },
-      description: {
-        type: 'string',
-        description: 'Optional HTML description of the upload'
-      },
-      baseName: {
-        type: 'string',
-        description: 'Optional new file name for the upload (without extension)'
-      }
-    },
-    required: ['projectId', 'uploadId']
-  },
-  handler: async (args, basecampRequest) => {
+      required: ['projectId', 'uploadId']
+    };
+  }
+
+  getDefaultFields() {
+    return [
+      'id',
+      'status',
+      'filename',
+      'byte_size',
+      'content_type',
+      'description',
+      'base_name',
+      'created_at',
+      'updated_at',
+      'creator',
+      'parent',
+      'url',
+      'download_url'
+    ];
+  }
+
+  async execute(args, basecampRequest) {
     if (!args?.projectId || !args?.uploadId) {
       throw new Error('projectId and uploadId are required');
     }
@@ -48,6 +83,6 @@ export const tool = {
       }
     );
     
-    return { upload };
+    return { upload: this.formatResponse(upload, args) };
   }
-};
+}

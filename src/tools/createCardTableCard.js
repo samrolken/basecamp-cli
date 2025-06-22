@@ -1,37 +1,51 @@
-export const tool = {
-  name: 'createCardTableCard',
-  description: 'Create new kanban card',
-  inputSchema: {
-    type: 'object',
-    properties: {
-      projectId: {
-        type: 'string',
-        description: 'The ID of the project'
+import { BaseTool } from '../BaseTool.js';
+
+export default class CreateCardTableCardTool extends BaseTool {
+  static metadata = {
+    name: 'createCardTableCard',
+    description: 'Create new kanban card'
+  };
+
+  static getInputSchema() {
+    // Don't include base schema properties for create operations
+    return {
+      type: 'object',
+      properties: {
+        projectId: {
+          type: 'string',
+          description: 'The ID of the project'
+        },
+        columnId: {
+          type: 'string',
+          description: 'The ID of the column/list to create the card in'
+        },
+        title: {
+          type: 'string',
+          description: 'The title of the card'
+        },
+        content: {
+          type: 'string',
+          description: 'Optional content/description of the card (HTML allowed)'
+        },
+        dueOn: {
+          type: 'string',
+          description: 'Due date in YYYY-MM-DD format'
+        },
+        notify: {
+          type: 'boolean',
+          description: 'Whether to notify assignees'
+        }
       },
-      columnId: {
-        type: 'string',
-        description: 'The ID of the column/list to create the card in'
-      },
-      title: {
-        type: 'string',
-        description: 'The title of the card'
-      },
-      content: {
-        type: 'string',
-        description: 'Optional content/description of the card (HTML allowed)'
-      },
-      dueOn: {
-        type: 'string',
-        description: 'Due date in YYYY-MM-DD format'
-      },
-      notify: {
-        type: 'boolean',
-        description: 'Whether to notify assignees'
-      }
-    },
-    required: ['projectId', 'columnId', 'title']
-  },
-  handler: async (args, basecampRequest) => {
+      required: ['projectId', 'columnId', 'title']
+    };
+  }
+
+  getDefaultFields() {
+    // For create operations, we typically want to return the full created object
+    return [];
+  }
+
+  async execute(args, basecampRequest) {
     if (!args?.projectId || !args?.columnId || !args?.title) {
       throw new Error('projectId, columnId, and title are required');
     }
@@ -54,6 +68,7 @@ export const tool = {
       }
     );
     
+    // For create operations, apply standard formatting but typically return more fields
     return { card };
   }
-};
+}

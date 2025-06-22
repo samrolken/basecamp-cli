@@ -1,57 +1,83 @@
-export const tool = {
-  name: 'getTodoList',
-  description: 'Gets todos from a specific todo list. Note: Large lists may exceed response limits - use pagination or filter by completion status',
-  inputSchema: {
-    type: 'object',
-    properties: {
-      projectId: {
-        type: 'string',
-        description: 'The ID of the project'
+import { BaseTool } from '../BaseTool.js';
+
+export default class GetTodoListTool extends BaseTool {
+  static metadata = {
+    name: 'getTodoList',
+    description: 'Gets todos from a specific todo list. Note: Large lists may exceed response limits - use pagination or filter by completion status'
+  };
+
+  static getInputSchema() {
+    const baseSchema = super.getInputSchema();
+    return {
+      ...baseSchema,
+      properties: {
+        ...baseSchema.properties,
+        projectId: {
+          type: 'string',
+          description: 'The ID of the project'
+        },
+        todoListId: {
+          type: 'string',
+          description: 'The ID of the todo list'
+        },
+        completed: {
+          type: 'boolean',
+          description: 'Filter by completion status'
+        },
+        page: {
+          type: 'number',
+          description: 'Page number for pagination (default: 1)'
+        },
+        status: {
+          type: 'string',
+          description: 'Filter by status: archived, trashed, or active (default)',
+          enum: ['active', 'archived', 'trashed']
+        }
       },
-      todoListId: {
-        type: 'string',
-        description: 'The ID of the todo list'
-      },
-      status: {
-        type: 'string',
-        description: 'Filter by status: archived, trashed, or active (default)',
-        enum: ['active', 'archived', 'trashed']
-      },
-      completed: {
-        type: 'boolean',
-        description: 'Filter by completion status'
-      },
-      page: {
-        type: 'number',
-        description: 'Page number for pagination (default: 1)'
-      }
-    },
-    required: ['projectId', 'todoListId']
-  },
-  handler: async (args, basecampRequest) => {
+      required: ['projectId', 'todoListId']
+    };
+  }
+
+  getDefaultFields() {
+    return [
+      'id',
+      'content',
+      'completed',
+      'due_on',
+      'starts_on',
+      'position',
+      'assignees',
+      'created_at'
+    ];
+  }
+
+  async execute(args, basecampRequest) {
     if (!args?.projectId || !args?.todoListId) {
       throw new Error('projectId and todoListId are required');
     }
     
-    let endpoint = `/buckets/${args.projectId}/todolists/${args.todoListId}/todos.json`;
+    const { projectId, todoListId, completed, page, status } = args;
     
-    // Build query parameters
+    let url = `/buckets/${projectId}/todolists/${todoListId}/todos.json`;
     const params = [];
-    if (args.status && args.status !== 'active') {
-      params.push(`status=${args.status}`);
+    
+    if (status && status !== 'active') {
+      params.push(`status=${status}`);
     }
-    if (args.completed !== undefined) {
-      params.push(`completed=${args.completed}`);
+    
+    if (completed !== undefined) {
+      params.push(`completed=${completed}`);
     }
-    if (args.page && args.page > 1) {
-      params.push(`page=${args.page}`);
+    
+    if (page && page > 1) {
+      params.push(`page=${page}`);
     }
     
     if (params.length > 0) {
-      endpoint += '?' + params.join('&');
+      url += '?' + params.join('&');
     }
     
-    const todos = await basecampRequest(endpoint);
-    return { todos };
+    const todos = await basecampRequest(url);
+    return { todos: this.formatResponse(todos, args) };
   }
-};
+}

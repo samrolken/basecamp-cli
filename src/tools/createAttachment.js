@@ -1,25 +1,39 @@
-export const tool = {
-  name: 'createAttachment',
-  description: 'Upload an attachment file for use in rich content (messages, documents, comments)',
-  inputSchema: {
-    type: 'object',
-    properties: {
-      fileName: {
-        type: 'string',
-        description: 'Name of the file to upload'
+import { BaseTool } from '../BaseTool.js';
+
+export default class CreateAttachmentTool extends BaseTool {
+  static metadata = {
+    name: 'createAttachment',
+    description: 'Upload an attachment file for use in rich content (messages, documents, comments)'
+  };
+
+  static getInputSchema() {
+    // Don't include base schema properties for create operations
+    return {
+      type: 'object',
+      properties: {
+        fileName: {
+          type: 'string',
+          description: 'Name of the file to upload'
+        },
+        fileData: {
+          type: 'string',
+          description: 'Base64 encoded file data or file path'
+        },
+        contentType: {
+          type: 'string',
+          description: 'MIME type of the file (e.g., image/jpeg, application/pdf)'
+        }
       },
-      fileData: {
-        type: 'string',
-        description: 'Base64 encoded file data or file path'
-      },
-      contentType: {
-        type: 'string',
-        description: 'MIME type of the file (e.g., image/jpeg, application/pdf)'
-      }
-    },
-    required: ['fileName', 'fileData']
-  },
-  handler: async (args, basecampRequest) => {
+      required: ['fileName', 'fileData']
+    };
+  }
+
+  getDefaultFields() {
+    // For create operations, we typically want to return the full created object
+    return [];
+  }
+
+  async execute(args, basecampRequest) {
     if (!args?.fileName || !args?.fileData) {
       throw new Error('fileName and fileData are required');
     }
@@ -53,6 +67,7 @@ export const tool = {
       body: formData
     });
     
+    // For create operations, apply standard formatting but typically return more fields
     return { attachment };
   }
-};
+}

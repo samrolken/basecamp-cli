@@ -1,28 +1,51 @@
-export const tool = {
-  name: 'getLatestActivity',
-  description: 'Get latest activity of all types across all projects or a specific project - unified activity feed',
-  inputSchema: {
-    type: 'object',
-    properties: {
-      projectId: {
-        type: 'string',
-        description: 'The ID of the project (optional - if omitted, returns from all projects)'
-      },
-      limit: {
-        type: 'number',
-        description: 'Maximum number of items to return (default: 50)',
-        default: 50
-      },
-      status: {
-        type: 'string',
-        description: 'Filter by status',
-        enum: ['active', 'archived', 'trashed'],
-        default: 'active'
+import { BaseTool } from '../BaseTool.js';
+
+export default class GetLatestActivityTool extends BaseTool {
+  static metadata = {
+    name: 'getLatestActivity',
+    description: 'Get latest activity of all types across all projects or a specific project - unified activity feed'
+  };
+
+  static getInputSchema() {
+    const baseSchema = super.getInputSchema();
+    return {
+      ...baseSchema,
+      properties: {
+        ...baseSchema.properties,
+        projectId: {
+          type: 'string',
+          description: 'The ID of the project (optional - if omitted, returns from all projects)'
+        },
+        limit: {
+          type: 'number',
+          description: 'Maximum number of items to return (default: 50)',
+          default: 50
+        },
+        status: {
+          type: 'string',
+          description: 'Filter by status',
+          enum: ['active', 'archived', 'trashed'],
+          default: 'active'
+        }
       }
-    },
-    required: []
-  },
-  handler: async (args, basecampRequest) => {
+    };
+  }
+
+  getDefaultFields() {
+    return [
+      'id',
+      'title',
+      'type',
+      'created_at',
+      'updated_at',
+      'creator',
+      'parent',
+      'bucket',
+      'activity_type'
+    ];
+  }
+
+  async execute(args, basecampRequest) {
     const activityTypes = [
       'Comment', 
       'Document', 
@@ -40,7 +63,7 @@ export const tool = {
     try {
       // Make parallel requests for all activity types
       const requests = activityTypes.map(async (type) => {
-        let url = `/projects/recordings.json`;
+        let url = '/projects/recordings.json';
         const queryParams = new URLSearchParams();
         
         queryParams.append('type', type);
@@ -80,7 +103,7 @@ export const tool = {
       const latestActivity = allActivity.slice(0, limit);
       
       return { 
-        activity: latestActivity,
+        activity: this.formatResponse(latestActivity, args),
         total_items: latestActivity.length,
         project_scope: args.projectId ? 'single_project' : 'all_projects',
         types_requested: activityTypes
@@ -90,4 +113,4 @@ export const tool = {
       throw new Error(`Failed to fetch latest activity: ${error.message}`);
     }
   }
-};
+}

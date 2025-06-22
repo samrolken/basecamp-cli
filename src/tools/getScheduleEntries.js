@@ -1,30 +1,52 @@
-export const tool = {
-  name: 'getScheduleEntries',
-  description: 'List calendar events/entries',
-  inputSchema: {
-    type: 'object',
-    properties: {
-      projectId: {
-        type: 'string',
-        description: 'The ID of the project'
+import { BaseTool } from '../BaseTool.js';
+
+export default class GetScheduleEntriesTool extends BaseTool {
+  static metadata = {
+    name: 'getScheduleEntries',
+    description: 'List calendar events/entries'
+  };
+
+  static getInputSchema() {
+    const baseSchema = super.getInputSchema();
+    return {
+      ...baseSchema,
+      properties: {
+        ...baseSchema.properties,
+        projectId: {
+          type: 'string',
+          description: 'The ID of the project'
+        },
+        scheduleId: {
+          type: 'string',
+          description: 'The ID of the schedule'
+        },
+        page: {
+          type: 'number',
+          description: 'Page number for pagination (default: 1)'
+        },
+        status: {
+          type: 'string',
+          enum: ['active', 'archived', 'trashed'],
+          description: 'Filter by status: archived, trashed, or active (default)'
+        }
       },
-      scheduleId: {
-        type: 'string',
-        description: 'The ID of the schedule'
-      },
-      page: {
-        type: 'number',
-        description: 'Page number for pagination (default: 1)'
-      },
-      status: {
-        type: 'string',
-        enum: ['active', 'archived', 'trashed'],
-        description: 'Filter by status: archived, trashed, or active (default)'
-      }
-    },
-    required: ['projectId', 'scheduleId']
-  },
-  handler: async (args, basecampRequest) => {
+      required: ['projectId', 'scheduleId']
+    };
+  }
+
+  getDefaultFields() {
+    return [
+      'id',
+      'summary',
+      'description',
+      'starts_at',
+      'ends_at',
+      'all_day',
+      'participants'
+    ];
+  }
+
+  async execute(args, basecampRequest) {
     if (!args?.projectId || !args?.scheduleId) {
       throw new Error('projectId and scheduleId are required');
     }
@@ -45,6 +67,7 @@ export const tool = {
     }
     
     const entries = await basecampRequest(url);
-    return { entries };
+    
+    return { entries: this.formatResponse(entries, args) };
   }
-};
+}

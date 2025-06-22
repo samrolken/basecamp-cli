@@ -1,18 +1,32 @@
-export const tool = {
-  name: 'getTemplates',
-  description: 'Get available project templates that can be used to create new projects',
-  inputSchema: {
-    type: 'object',
-    properties: {
-      status: {
-        type: 'string',
-        description: 'Filter by template status',
-        enum: ['active', 'archived', 'trashed']
-      }
-    },
-    required: []
-  },
-  handler: async (args, basecampRequest) => {
+import { BaseTool } from '../BaseTool.js';
+
+export default class GetTemplatesTool extends BaseTool {
+  static metadata = {
+    name: 'getTemplates',
+    description: 'Get available project templates that can be used to create new projects'
+  };
+
+  static getInputSchema() {
+    return {
+      type: 'object',
+      properties: {
+        status: {
+          type: 'string',
+          description: 'Filter by template status',
+          enum: ['active', 'archived', 'trashed']
+        },
+        ...BaseTool.getInputSchema().properties
+      },
+      required: []
+    };
+  }
+
+  getDefaultFields() {
+    return ['id', 'status', 'created_at', 'updated_at', 'name', 'description',
+            'url', 'app_url'];
+  }
+
+  async execute(args, basecampRequest) {
     let url = '/templates.json';
     const queryParams = new URLSearchParams();
     
@@ -26,6 +40,6 @@ export const tool = {
     }
     
     const templates = await basecampRequest(url);
-    return { templates };
+    return { templates: templates.map(template => this.formatResponse(template, args)) };
   }
-};
+}

@@ -1,6 +1,7 @@
 import { promises as fs } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
+import { BaseTool } from '../BaseTool.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -24,8 +25,10 @@ export async function loadTools() {
       const modulePath = pathToFileURL(join(__dirname, file)).href;
       const module = await import(modulePath);
       
-      if (module.tool && module.tool.name) {
-        tools.set(module.tool.name, module.tool);
+      // Handle BaseTool classes
+      if (module.default && module.default.prototype instanceof BaseTool) {
+        const toolDef = module.default.createToolDefinition();
+        tools.set(toolDef.name, toolDef);
       }
     } catch (error) {
       console.error(`Failed to load tool from ${file}:`, error);

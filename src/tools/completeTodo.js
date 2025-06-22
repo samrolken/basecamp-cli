@@ -1,21 +1,33 @@
-export const tool = {
-  name: 'completeTodo',
-  description: 'Marks a todo as complete',
-  inputSchema: {
-    type: 'object',
-    properties: {
-      projectId: {
-        type: 'string',
-        description: 'The ID of the project'
+import { BaseTool } from '../BaseTool.js';
+
+export default class CompleteTodoTool extends BaseTool {
+  static metadata = {
+    name: 'completeTodo',
+    description: 'Marks a todo as complete'
+  };
+
+  static getInputSchema() {
+    return {
+      type: 'object',
+      properties: {
+        projectId: {
+          type: 'string',
+          description: 'The ID of the project'
+        },
+        todoId: {
+          type: 'string',
+          description: 'The ID of the todo to complete'
+        }
       },
-      todoId: {
-        type: 'string',
-        description: 'The ID of the todo to complete'
-      }
-    },
-    required: ['projectId', 'todoId']
-  },
-  handler: async (args, basecampRequest) => {
+      required: ['projectId', 'todoId']
+    };
+  }
+
+  getDefaultFields() {
+    return ['success', 'message'];
+  }
+
+  async execute(args, basecampRequest) {
     if (!args?.projectId || !args?.todoId) {
       throw new Error('projectId and todoId are required');
     }
@@ -30,6 +42,6 @@ export const tool = {
     );
     
     // Return a success message since the API returns 204 No Content
-    return 'Todo marked as complete successfully';
+    return { success: true, message: 'Todo marked as complete successfully' };
   }
-};
+}
