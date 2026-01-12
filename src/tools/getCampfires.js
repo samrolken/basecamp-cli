@@ -3,7 +3,7 @@ import { BaseTool } from '../BaseTool.js';
 export default class GetCampfiresTool extends BaseTool {
   static metadata = {
     name: 'getCampfires',
-    description: 'Lists all active chat rooms (campfires) visible to the current user'
+    description: 'Lists all active chat rooms (campfires) accessible to the current user across all projects and teams. Use this to discover available chat rooms, check team communication channels, or build chat interfaces. Campfires provide real-time messaging for project teams, departments, or specific topics. Returns chat room details including titles, project associations, visibility settings, creation info, and access URLs. Supports pagination for accounts with many chat rooms. Essential for team communication, finding the right chat channel, or building chat-based workflows and integrations.'
   };
 
   static getInputSchema() {

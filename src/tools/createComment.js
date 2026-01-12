@@ -3,7 +3,7 @@ import { BaseTool } from '../BaseTool.js';
 export default class CreateCommentTool extends BaseTool {
   static metadata = {
     name: 'createComment',
-    description: 'Creates a new comment on any recording (message, document, todo, etc.)'
+    description: 'Creates a new comment on any Basecamp recording (messages, documents, todos, schedule entries, etc.), enabling threaded discussions and feedback. Use this to provide feedback, ask questions, share updates, or continue conversations on specific items. Supports HTML formatting for rich comments with links, formatting, and embedded content. Comments create a conversation thread that keeps discussions organized and contextual. Essential for collaborative workflows, code reviews, document feedback, and project communication. Returns the created comment with metadata and threading information.'
   };
 
   static getInputSchema() {

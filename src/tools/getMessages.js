@@ -3,7 +3,7 @@ import { BaseTool } from '../BaseTool.js';
 export default class GetMessagesTool extends BaseTool {
   static metadata = {
     name: 'getMessages',
-    description: 'Gets messages from a message board. Returns simplified data by default.'
+    description: 'Retrieves messages (announcements, discussions, updates) from a project\'s message board. Use this to read team communications, project updates, and announcements. Messages are returned in chronological order with creator info and content.'
   };
 
   static getInputSchema() {

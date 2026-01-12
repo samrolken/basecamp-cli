@@ -3,7 +3,7 @@ import { BaseTool } from '../BaseTool.js';
 export default class CreateTodoTool extends BaseTool {
   static metadata = {
     name: 'createTodo',
-    description: 'Creates a new todo in a todo list'
+    description: 'Creates a new todo item in a specific todo list within a project. Use this to add tasks, action items, or reminders to team todo lists. Supports due dates, assignees, and notifications. Returns the created todo with full details.'
   };
 
   static getInputSchema() {

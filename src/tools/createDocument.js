@@ -3,7 +3,7 @@ import { BaseTool } from '../BaseTool.js';
 export default class CreateDocumentTool extends BaseTool {
   static metadata = {
     name: 'createDocument',
-    description: 'Creates a new document in a vault'
+    description: 'Creates a new document in a project vault for storing and sharing written content, documentation, or formatted information. Use this to add knowledge base articles, project documentation, meeting notes, specifications, or any rich content that needs to be organized and accessible to the team. Supports HTML formatting for rich text, images, and links. Documents can be created as drafts (visible only to creator) or published immediately as active. Essential for knowledge management, documentation workflows, and collaborative writing. Returns the created document with its assigned ID and metadata.'
   };
 
   static getInputSchema() {

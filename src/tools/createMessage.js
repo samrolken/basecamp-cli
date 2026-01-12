@@ -3,7 +3,7 @@ import { BaseTool } from '../BaseTool.js';
 export default class CreateMessageTool extends BaseTool {
   static metadata = {
     name: 'createMessage',
-    description: 'Creates a new message in a message board'
+    description: 'Posts a new message (announcement, update, or discussion topic) to a project\'s message board. Use this for team communications, project updates, or starting discussions. Supports HTML content, categories, and subscriber notifications. Can create drafts or publish immediately.'
   };
 
   static getInputSchema() {

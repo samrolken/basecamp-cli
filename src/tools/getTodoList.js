@@ -3,7 +3,7 @@ import { BaseTool } from '../BaseTool.js';
 export default class GetTodoListTool extends BaseTool {
   static metadata = {
     name: 'getTodoList',
-    description: 'Gets todos from a specific todo list. Note: Large lists may exceed response limits - use pagination or filter by completion status'
+    description: 'Retrieves all todos from a specific todo list with flexible filtering and pagination options. Use this to view task progress, check what\'s pending or completed, or manage project workload. Supports filtering by completion status (completed/incomplete), pagination for large lists, and status filtering (active/archived/trashed). Returns todo details including content, due dates, assignees, completion status, and creation timestamps. Essential for project management, progress tracking, and task assignment workflows. Note: Large lists may exceed response limits - use pagination or completion status filtering for better performance.'
   };
 
   static getInputSchema() {

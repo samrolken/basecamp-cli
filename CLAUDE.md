@@ -70,7 +70,6 @@ export default class MyTool extends BaseTool {
   - **Default**: Returns only essential fields defined by each tool
   - **Custom**: Returns only fields specified in `fields` parameter
   - **Verbose**: Returns entire API response unchanged
-- `src/responseTransformer.js`: Legacy response transformer (still used by some tools)
 - `basecampRequest`: Helper function passed to all tools for authenticated API calls
 
 ## Development Guidelines

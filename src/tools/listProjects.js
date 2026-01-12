@@ -3,7 +3,7 @@ import { BaseTool } from '../BaseTool.js';
 export default class ListProjectsTool extends BaseTool {
   static metadata = {
     name: 'listProjects',
-    description: 'Lists all projects in Basecamp. Returns simplified data by default.'
+    description: 'Retrieves all projects accessible to the current user. Essential for discovering available projects before performing other operations. Use status parameter to filter active, archived, or trashed projects. Returns project names, IDs, descriptions, and available tools by default.'
   };
 
   static getInputSchema() {

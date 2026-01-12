@@ -3,7 +3,7 @@ import { BaseTool } from '../BaseTool.js';
 export default class CompleteTodoTool extends BaseTool {
   static metadata = {
     name: 'completeTodo',
-    description: 'Marks a todo as complete'
+    description: 'Marks a specific todo as completed, updating its status and potentially triggering notifications to completion subscribers. Use this when a task has been finished and needs to be marked as done in the project workflow. This is a simple completion action that only changes the completion status - it doesn\'t modify other todo properties like content, assignees, or due dates. Returns a success confirmation message since the API returns no content. Essential for task management and progress tracking workflows.'
   };
 
   static getInputSchema() {

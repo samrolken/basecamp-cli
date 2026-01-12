@@ -33,6 +33,7 @@ if (!BASECAMP_ACCOUNT_ID || !BASECAMP_ACCESS_TOKEN) {
 // Helper function to make Basecamp API requests
 async function basecampRequest(endpoint, options = {}) {
   const url = endpoint.startsWith('http') ? endpoint : `${BASECAMP_API_BASE}${endpoint}`;
+  const method = options.method || 'GET';
   
   const response = await fetch(url, {
     ...options,
@@ -46,7 +47,7 @@ async function basecampRequest(endpoint, options = {}) {
   
   if (!response.ok) {
     const errorText = await response.text();
-    throw new Error(`Basecamp API error: ${response.status} - ${errorText}`);
+    throw new Error(`Basecamp API error (${method} ${endpoint}): ${response.status} - ${errorText}`);
   }
   
   // Handle 204 No Content responses
@@ -59,47 +60,52 @@ async function basecampRequest(endpoint, options = {}) {
 
 // Run the server
 async function main() {
-  // Load all tools dynamically
-  const tools = await loadTools();
-  const toolRegistry = createToolRegistry(tools);
+  try {
+    // Load all tools dynamically
+    const tools = await loadTools();
+    const toolRegistry = createToolRegistry(tools);
+    
+    console.error(`Loaded ${tools.size} tools`);
   
-  console.error(`Loaded ${tools.size} tools`);
-  
-  // Create MCP server
-  const server = new Server(
-    {
-      name: 'basecamp-mcp-server',
-      version: '0.2.0',
-    },
-    {
-      capabilities: {
-        tools: {},
+    // Create MCP server
+    const server = new Server(
+      {
+        name: 'basecamp-mcp-server',
+        version: '0.2.0',
       },
-    }
-  );
-  
-  // Handler for listing tools
-  server.setRequestHandler(ListToolsRequestSchema, async () => {
-    return {
-      tools: toolRegistry.getDefinitions()
-    };
-  });
-  
-  // Handler for calling tools
-  server.setRequestHandler(CallToolRequestSchema, async (request) => {
-    const { name, arguments: args } = request.params;
-    return toolRegistry.execute(name, args, basecampRequest);
-  });
-  
-  // Connect to transport
-  const transport = new StdioServerTransport();
-  await server.connect(transport);
-  
-  console.error('Basecamp MCP server ready');
-  console.error(`Account: ${BASECAMP_ACCOUNT_ID}`);
+      {
+        capabilities: {
+          tools: {},
+        },
+      }
+    );
+    
+    // Handler for listing tools
+    server.setRequestHandler(ListToolsRequestSchema, async () => {
+      return {
+        tools: toolRegistry.getDefinitions()
+      };
+    });
+    
+    // Handler for calling tools
+    server.setRequestHandler(CallToolRequestSchema, async (request) => {
+      const { name, arguments: args } = request.params;
+      return toolRegistry.execute(name, args, basecampRequest);
+    });
+    
+    // Connect to transport
+    const transport = new StdioServerTransport();
+    await server.connect(transport);
+    
+    console.error('Basecamp MCP server ready');
+  } catch (error) {
+    console.error('Error during server initialization:', error);
+    throw error;
+  }
 }
 
 main().catch((error) => {
   console.error('Fatal error:', error);
+  console.error('Stack trace:', error.stack);
   process.exit(1);
 });

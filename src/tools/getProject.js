@@ -3,7 +3,7 @@ import { BaseTool } from '../BaseTool.js';
 export default class GetProjectTool extends BaseTool {
   static metadata = {
     name: 'getProject',
-    description: 'Gets information about a specific project. Returns simplified data by default.'
+    description: 'Retrieves detailed information about a specific project including its description, status, available tools (message board, todos, campfire, etc.), and team members. Use this to understand what features are available in a project before performing operations.'
   };
 
   static getInputSchema() {

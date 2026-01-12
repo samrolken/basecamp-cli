@@ -3,7 +3,7 @@ import { BaseTool } from '../BaseTool.js';
 export default class UpdateTodoTool extends BaseTool {
   static metadata = {
     name: 'updateTodo',
-    description: 'Updates an existing todo'
+    description: 'Updates an existing todo with new content, assignments, dates, or other properties. Use this to modify task details, reassign work, update due dates, change descriptions, or adjust notification settings. Supports updating content (required), HTML descriptions, assignee lists, completion subscriber lists, due dates, start dates, and notification preferences. All fields are optional except content, allowing partial updates. Essential for maintaining accurate project information and adapting to changing requirements. Returns the updated todo with all current properties.'
   };
 
   static getInputSchema() {

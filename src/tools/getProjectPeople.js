@@ -3,7 +3,7 @@ import { BaseTool } from '../BaseTool.js';
 export default class GetProjectPeopleTool extends BaseTool {
   static metadata = {
     name: 'getProjectPeople',
-    description: 'Get all active people on a specific project'
+    description: 'Gets all active people who have access to a specific project, including their roles and permissions within that project context. Use this when you need to know who can access a particular project, check project membership, assign tasks to team members, or understand project-level permissions. Returns detailed user information including contact details, roles (admin, client, employee), project permissions (can_ping, can_manage_projects), and profile information like bio, location, and avatar. Essential for project management and team coordination tasks.'
   };
 
   static getInputSchema() {

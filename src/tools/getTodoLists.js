@@ -3,7 +3,7 @@ import { BaseTool } from '../BaseTool.js';
 export default class GetTodoListsTool extends BaseTool {
   static metadata = {
     name: 'getTodoLists',
-    description: 'Gets todo lists in a project. Returns simplified data by default.'
+    description: 'Retrieves all todo lists in a project, showing their titles, completion status, and progress ratios. Use this to discover available todo lists before creating or viewing individual todos. Essential first step for todo-related operations.'
   };
 
   static getInputSchema() {

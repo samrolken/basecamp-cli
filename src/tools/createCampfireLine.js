@@ -3,7 +3,7 @@ import { BaseTool } from '../BaseTool.js';
 export default class CreateCampfireLineTool extends BaseTool {
   static metadata = {
     name: 'createCampfireLine',
-    description: 'Sends a chat message to a campfire (chat room)'
+    description: 'Sends a plain text chat message to a specific campfire (chat room), enabling real-time team communication and collaboration. Use this to share updates, ask questions, coordinate work, or participate in team discussions. Messages are instantly visible to all chat room participants and can trigger notifications. Essential for team communication workflows, status updates, quick coordination, and building chat-based automation. Returns the created message line with timestamp and metadata. Note: Only supports plain text content - use other tools for rich media or formatted content.'
   };
 
   static getInputSchema() {
