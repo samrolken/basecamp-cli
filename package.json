@@ -1,24 +1,33 @@
 {
   "name": "basecamp-mcp-server",
-  "version": "0.2.0",
-  "description": "MCP server for Basecamp integration with Memex",
+  "version": "0.3.0",
+  "description": "MCP server and CLI for Basecamp integration",
   "main": "server.js",
+  "bin": {
+    "basecamp": "./bin/basecamp.js"
+  },
   "scripts": {
     "start": "node server.js",
+    "cli": "node bin/basecamp.js",
     "test": "node test-connection.js",
     "test:endpoints": "node test-endpoints.js",
     "setup": "node get-token.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^0.6.0",
+    "chalk": "^5.3.0",
+    "cli-table3": "^0.6.5",
     "dotenv": "^16.0.3",
     "node-fetch": "^3.3.0",
-    "open": "^10.1.2"
+    "open": "^10.1.2",
+    "ora": "^8.1.1",
+    "yargs": "^17.7.2"
   },
   "type": "module",
   "keywords": [
     "mcp",
     "basecamp",
+    "cli",
     "memex"
   ],
   "author": "Sam Kennedy",
