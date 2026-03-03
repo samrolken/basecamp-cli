@@ -1,9 +1,11 @@
 import { loadTools, createToolRegistry } from '../tools/index.js';
 import { AccountResolver } from '../auth/AccountResolver.js';
+import { PeopleResolver } from './resolvers/people.js';
 
 let toolRegistry = null;
 let basecampRequest = null;
 let currentAccountSlug = null;
+let peopleResolver = null;
 
 /**
  * Initialize the tool infrastructure with account configuration
@@ -38,6 +40,68 @@ export function getCurrentAccount() {
 }
 
 /**
+ * Execute a tool directly without name resolution (internal use)
+ * Used by PeopleResolver to avoid circular dependency
+ */
+async function executeToolDirect(toolName, args) {
+  const result = await toolRegistry.execute(toolName, args, basecampRequest, { accountSlug: currentAccountSlug });
+
+  if (result.content && result.content[0] && result.content[0].text) {
+    const text = result.content[0].text;
+    if (text.startsWith('Error:')) {
+      throw new Error(text.substring(7).trim());
+    }
+    try {
+      return JSON.parse(text);
+    } catch {
+      return text;
+    }
+  }
+  return result;
+}
+
+/**
+ * Resolve name-based assignee arguments to IDs before tool execution
+ */
+async function resolveAssigneeArgs(args) {
+  // Fields that accept person references
+  const assigneeFields = ['assigneeIds', 'completionSubscriberIds', 'participantIds'];
+
+  // Only resolve if we have a projectId
+  if (!args.projectId) return args;
+
+  // Check if any assignee fields have values
+  const hasAssignees = assigneeFields.some(f => args[f]?.length > 0);
+  if (!hasAssignees) return args;
+
+  // Initialize resolver lazily (pass function to get people without recursion)
+  if (!peopleResolver) {
+    peopleResolver = new PeopleResolver(async (projectId) => {
+      return executeToolDirect('getProjectPeople', { projectId });
+    });
+  }
+
+  const resolved = { ...args };
+
+  for (const field of assigneeFields) {
+    if (resolved[field]?.length > 0) {
+      const result = await peopleResolver.resolveAssignees(
+        resolved[field],
+        resolved.projectId
+      );
+
+      if (result.errors.length > 0) {
+        throw new Error(result.errors.join('\n'));
+      }
+
+      resolved[field] = result.resolvedIds;
+    }
+  }
+
+  return resolved;
+}
+
+/**
  * Execute a tool by name with CLI arguments
  */
 export async function executeTool(toolName, args) {
@@ -46,10 +110,14 @@ export async function executeTool(toolName, args) {
   }
 
   // Transform CLI kebab-case args to camelCase
-  const toolArgs = transformArgs(args);
+  let toolArgs = transformArgs(args);
+
+  // Resolve name-based assignees to IDs
+  toolArgs = await resolveAssigneeArgs(toolArgs);
 
   // Execute using existing tool infrastructure
-  const result = await toolRegistry.execute(toolName, toolArgs, basecampRequest);
+  // Pass accountSlug for automatic attachment downloading
+  const result = await toolRegistry.execute(toolName, toolArgs, basecampRequest, { accountSlug: currentAccountSlug });
 
   // Extract the actual data from MCP response format
   if (result.content && result.content[0] && result.content[0].text) {

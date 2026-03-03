@@ -2,6 +2,7 @@ import { promises as fs } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { BaseTool } from '../BaseTool.js';
+import { AttachmentProcessor } from '../attachments/AttachmentProcessor.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -55,16 +56,24 @@ export function createToolRegistry(tools) {
     },
     
     // Execute a tool by name
-    async execute(name, args, basecampRequest) {
+    // context object can contain accountId (MCP) or accountSlug (CLI) for attachment downloading
+    async execute(name, args, basecampRequest, context = {}) {
       const tool = tools.get(name);
-      
+
       if (!tool) {
         throw new Error(`Unknown tool: ${name}`);
       }
-      
+
       try {
-        const result = await tool.handler(args, basecampRequest);
-        
+        let result = await tool.handler(args, basecampRequest);
+
+        // Post-process for attachments (parse and auto-download if session configured)
+        // Skip for verbose mode since that returns raw API response
+        if (args.verbose !== true && args.verbose !== 'true') {
+          const processor = new AttachmentProcessor(context.accountId, context.accountSlug);
+          result = await processor.processResponse(result);
+        }
+
         // Standardize response format
         return {
           content: [

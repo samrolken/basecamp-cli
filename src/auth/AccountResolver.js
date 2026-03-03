@@ -138,6 +138,18 @@ export class AccountResolver {
   }
 
   /**
+   * Create basecampRequest for MCP server
+   * Returns basecampRequest function along with accountId for tool registry
+   * Uses same resolution priority as CLI with auto-refresh capability
+   */
+  async createBasecampRequestForMCP() {
+    const basecampRequest = await this.createBasecampRequest();
+    const { accountId, slug, isLegacy } = await this.getValidToken();
+
+    return { basecampRequest, accountId, slug, isLegacy };
+  }
+
+  /**
    * Create a basecampRequest function configured for the resolved account
    */
   async createBasecampRequest(options = {}) {

@@ -179,6 +179,36 @@ Current Account: poppins
 - When cookies expire, they're automatically refreshed using stored credentials
 - If no session is configured, downloads show a helpful message with instructions
 
+### Automatic Attachment Downloads
+
+When session credentials are configured, **inline attachments are automatically downloaded** and cached locally. This works in both CLI and MCP server modes.
+
+**CLI Example:**
+```bash
+$ ./bin/basecamp.js cards get 123456 -p 44773792 --json
+{
+  "card": {
+    "title": "Design Review",
+    "attachments": [
+      {
+        "filename": "mockup.png",
+        "download_url": "https://storage.3.basecamp.com/...",
+        "local_path": "/tmp/basecamp-attachments/BAh7CEki_mockup.png",
+        "requires_browser_auth": true
+      }
+    ]
+  }
+}
+```
+
+**How it works:**
+- Attachments are cached to `/tmp/basecamp-attachments/`
+- Files are cached by SGID (unique identifier) - same file won't be re-downloaded
+- The `local_path` field is added to each attachment that was successfully downloaded
+- If session is not configured, `local_path` is simply omitted (no errors)
+
+**MCP Server:** AI assistants can read the `local_path` directly to view images and files attached to cards, messages, comments, etc.
+
 ---
 
 ## CLI Commands
@@ -414,8 +444,8 @@ schedule info --project <id> --schedule <id>
 ```bash
 cards list --project <id> --column <id>
 cards get <id> --project <id>
-cards create --project <id> --column <id> --title <title> [--content <html>] [--due <date>]
-cards update <id> --project <id> [--title] [--content] [--column <id>] [--due]
+cards create --project <id> --column <id> --title <title> [--content <html>] [--due <date>] [--assignees <ids|names>]
+cards update <id> --project <id> [--title] [--content] [--column <id>] [--due] [--assignees <ids|names>]
 cards columns --project <id> --table <id>
 cards create-column --project <id> --table <id> --title <title>
 cards table --project <id> --table <id>
@@ -452,6 +482,51 @@ people project --project <id>
 # List project members
 ./bin/basecamp.js people project -p 44773792
 ```
+
+---
+
+### Assignee Management
+
+Assign people to cards and todos by **ID** or **name**.
+
+**By ID:**
+```bash
+./bin/basecamp.js cards create -p 44773792 -c 123 -t "Design task" --assignees 1049716126
+./bin/basecamp.js cards update 456 -p 44773792 --assignees 1049716126 1049716127
+```
+
+**By Name (CLI resolves to ID automatically):**
+```bash
+./bin/basecamp.js cards create -p 44773792 -c 123 -t "Design task" --assignees "John Smith"
+./bin/basecamp.js cards update 456 -p 44773792 --assignees "John" "Sarah"
+./bin/basecamp.js todos create -p 44773792 -l 789 -c "Review docs" --assignees "Sarah"
+```
+
+**Name Matching:**
+- Exact match first (case-insensitive)
+- Then "starts-with" match
+- Then "contains" match
+- If multiple matches, you'll see options with IDs
+
+**Disambiguation:**
+```bash
+# If "John" matches multiple people:
+Error: "John" matches multiple people:
+  - John Smith (id: 1049716126)
+  - John Doe (id: 1049716127)
+Please be more specific or use the ID directly.
+
+# Force ID or name lookup with prefix:
+--assignees "id:1049716126"
+--assignees "name:John Smith"
+```
+
+**MCP Server (AI Agents):**
+
+MCP tools accept person IDs only. To assign by name:
+1. Call `getProjectPeople` to get the people list
+2. Find the person by name
+3. Call create/update with the ID
 
 ---
 
@@ -651,6 +726,34 @@ This project also includes an MCP (Model Context Protocol) server for AI assista
 npm start
 ```
 
+### Authentication
+
+The MCP server uses the **same authentication infrastructure as the CLI**. This means:
+
+- **Automatic token refresh** - No more manual refresh needed when tokens expire
+- **Multi-account support** - Use `BASECAMP_ACCOUNT` env var to select account
+- **Unified credentials** - Works with `~/.basecamp/config.json` or legacy `.env`
+
+**Account resolution priority:**
+1. `BASECAMP_ACCOUNT` environment variable
+2. Default account in `~/.basecamp/config.json`
+3. First account in config
+4. Legacy `.env` file (backwards compatible)
+
+**Examples:**
+
+```bash
+# Use default account from config
+npm start
+
+# Use specific account
+BASECAMP_ACCOUNT=digital-counsel npm start
+
+# Legacy .env mode (still works)
+# Just have BASECAMP_ACCOUNT_ID and BASECAMP_ACCESS_TOKEN in .env
+npm start
+```
+
 ### Claude Desktop Configuration
 
 Add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
@@ -663,6 +766,29 @@ Add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
       "args": ["/path/to/basecamp-mcp/server.js"],
       "env": {
         "NODE_ENV": "production"
+      }
+    }
+  }
+}
+```
+
+**Multi-account configuration:**
+
+```json
+{
+  "mcpServers": {
+    "basecamp-work": {
+      "command": "node",
+      "args": ["/path/to/basecamp-mcp/server.js"],
+      "env": {
+        "BASECAMP_ACCOUNT": "work-account"
+      }
+    },
+    "basecamp-personal": {
+      "command": "node",
+      "args": ["/path/to/basecamp-mcp/server.js"],
+      "env": {
+        "BASECAMP_ACCOUNT": "personal-account"
       }
     }
   }
@@ -764,6 +890,8 @@ basecamp-mcp/
 │   │   │   ├── todos.js
 │   │   │   ├── attachments.js
 │   │   │   └── ...
+│   │   ├── resolvers/
+│   │   │   └── people.js     # Name-to-ID resolution
 │   │   ├── shell.js          # Interactive REPL
 │   │   ├── output.js         # Table/JSON formatters
 │   │   └── adapter.js        # Tool bridge
@@ -773,6 +901,9 @@ basecamp-mcp/
 │   │   ├── AccountResolver.js
 │   │   ├── SessionManager.js # Browser session for inline attachments
 │   │   └── OAuthFlow.js      # OAuth handling
+│   ├── attachments/
+│   │   ├── parser.js         # Parse <bc-attachment> from HTML
+│   │   └── AttachmentProcessor.js  # Auto-download & caching
 │   ├── tools/                # 65+ Basecamp API tools
 │   └── BaseTool.js           # Base class for tools
 ├── server.js                 # MCP server entry point
@@ -785,14 +916,19 @@ basecamp-mcp/
 
 | Variable | Description |
 |----------|-------------|
-| `BASECAMP_ACCOUNT` | Default account (overrides config default) |
+| `BASECAMP_ACCOUNT` | Select account by slug (works for both CLI and MCP server) |
 
-Legacy `.env` variables (for MCP server or migration):
-- `BASECAMP_ACCOUNT_ID`
-- `BASECAMP_ACCESS_TOKEN`
-- `BASECAMP_REFRESH_TOKEN`
-- `BASECAMP_CLIENT_ID`
-- `BASECAMP_CLIENT_SECRET`
+**Legacy `.env` variables** (backwards compatible, used as fallback):
+
+| Variable | Description |
+|----------|-------------|
+| `BASECAMP_ACCOUNT_ID` | Basecamp account ID |
+| `BASECAMP_ACCESS_TOKEN` | OAuth access token |
+| `BASECAMP_REFRESH_TOKEN` | OAuth refresh token (enables auto-refresh) |
+| `BASECAMP_CLIENT_ID` | OAuth client ID |
+| `BASECAMP_CLIENT_SECRET` | OAuth client secret |
+
+**Note:** The recommended approach is to use `basecamp auth login` which stores credentials in `~/.basecamp/config.json`. The `.env` file is supported for backwards compatibility but lacks multi-account support and token expiry tracking.
 
 ---
 

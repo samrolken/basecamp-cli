@@ -34,6 +34,11 @@ export default class CreateCardTableCardTool extends BaseTool {
         notify: {
           type: 'boolean',
           description: 'Whether to notify assignees'
+        },
+        assigneeIds: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Array of person IDs to assign to the card'
         }
       },
       required: ['projectId', 'columnId', 'title']
@@ -58,6 +63,7 @@ export default class CreateCardTableCardTool extends BaseTool {
     if (args.content) body.content = args.content;
     if (args.dueOn) body.due_on = args.dueOn;
     if (args.notify !== undefined) body.notify = args.notify;
+    if (args.assigneeIds?.length > 0) body.assignee_ids = args.assigneeIds;
     
     const card = await basecampRequest(
       `/buckets/${args.projectId}/card_tables/lists/${args.columnId}/cards.json`,

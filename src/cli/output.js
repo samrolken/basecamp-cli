@@ -1,15 +1,13 @@
 import Table from 'cli-table3';
 import chalk from 'chalk';
-import { processAttachments } from './utils/attachments.js';
 
 /**
  * Format and output data based on options
  */
 export function formatOutput(data, options = {}) {
   if (options.json) {
-    // Parse bc-attachment tags into structured data for JSON output
-    const processed = processAttachments(data);
-    console.log(JSON.stringify(processed, null, 2));
+    // Attachment processing (parsing + downloading) is now done in toolRegistry.execute()
+    console.log(JSON.stringify(data, null, 2));
     return;
   }
 

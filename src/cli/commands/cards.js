@@ -45,14 +45,17 @@ export function builder(yargs) {
         .option('column', { alias: 'c', type: 'string', demandOption: true, description: 'Column ID' })
         .option('title', { alias: 't', type: 'string', demandOption: true, description: 'Card title' })
         .option('content', { type: 'string', description: 'Card content (HTML)' })
-        .option('due', { type: 'string', description: 'Due date (YYYY-MM-DD)' }),
+        .option('due', { type: 'string', description: 'Due date (YYYY-MM-DD)' })
+        .option('assignees', { type: 'array', description: 'Person IDs or names to assign' })
+        .option('notify', { type: 'boolean', default: false, description: 'Notify assignees' }),
       async (argv) => {
         await withTools(argv, async () => {
           const spinner = ora('Creating card...').start();
           try {
             const result = await executeTool('createCardTableCard', {
               projectId: argv.project, columnId: argv.column, title: argv.title,
-              content: argv.content, dueOn: argv.due, verbose: argv.verbose, fields: argv.fields
+              content: argv.content, dueOn: argv.due, assigneeIds: argv.assignees,
+              notify: argv.notify, verbose: argv.verbose, fields: argv.fields
             });
             spinner.succeed('Card created');
             formatOutput(result, argv);
@@ -69,7 +72,8 @@ export function builder(yargs) {
         .option('title', { alias: 't', type: 'string', description: 'New title' })
         .option('content', { type: 'string', description: 'New content' })
         .option('column', { alias: 'c', type: 'string', description: 'Move to column ID' })
-        .option('due', { type: 'string', description: 'Due date' }),
+        .option('due', { type: 'string', description: 'Due date' })
+        .option('assignees', { type: 'array', description: 'Person IDs or names to assign' }),
       async (argv) => {
         await withTools(argv, async () => {
           const spinner = ora('Updating card...').start();
@@ -77,7 +81,7 @@ export function builder(yargs) {
             const result = await executeTool('updateCardTableCard', {
               projectId: argv.project, cardId: argv.id, title: argv.title,
               content: argv.content, columnId: argv.column, dueOn: argv.due,
-              verbose: argv.verbose, fields: argv.fields
+              assigneeIds: argv.assignees, verbose: argv.verbose, fields: argv.fields
             });
             spinner.succeed('Card updated');
             formatOutput(result, argv);
