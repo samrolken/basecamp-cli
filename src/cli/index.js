@@ -44,6 +44,12 @@ export async function runCLI() {
       description: 'Output as JSON',
       global: true
     })
+    .option('format', {
+      type: 'string',
+      choices: ['text', 'table', 'json'],
+      description: 'Output format (default: text)',
+      global: true
+    })
     .option('verbose', {
       alias: 'v',
       type: 'boolean',

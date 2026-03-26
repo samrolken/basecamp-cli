@@ -8,7 +8,7 @@ dotenv.config();
 
 const ACCOUNT_ID = process.env.BASECAMP_ACCOUNT_ID;
 const TOKEN = process.env.BASECAMP_ACCESS_TOKEN;
-const PROJECT_ID = '42152641'; // CARE / Schnitzer Cares project
+const PROJECT_ID = process.env.BASECAMP_PROJECT_ID || '12345678'; // Set to your project ID
 
 if (!ACCOUNT_ID || !TOKEN) {
   console.error('❌ Missing credentials in .env file');
@@ -69,7 +69,7 @@ async function runTests() {
   }
 
   // Test 2: Get details of the CARE project
-  console.log('\n📋 Test 2: Get details of CARE / Schnitzer Cares project');
+  console.log('\n📋 Test 2: Get project details');
   try {
     const project = await basecampRequest(`/projects/${PROJECT_ID}.json`);
     console.log(`✅ Project details:`);
@@ -87,7 +87,7 @@ async function runTests() {
   }
 
   // Test 3: List todo lists from the project
-  console.log('\n📋 Test 3: List todo lists from CARE project');
+  console.log('\n📋 Test 3: List todo lists from project');
   try {
     // First get the project to find the todo set in the dock
     const project = await basecampRequest(`/projects/${PROJECT_ID}.json`);

@@ -129,14 +129,14 @@ Switch between accounts:
 ```bash
 $ ./bin/basecamp.js auth accounts
 
-Basecamp Accounts for Sam Kennedy:
+Basecamp Accounts for Your Name:
 
-  1. Kennedy Technology
-     ID: 5779042
+  1. My Company
+     ID: 1234567
      Product: Basecamp 3
 
-  2. Digital Counsel [configured]
-     ID: 5786319
+  2. Other Org [configured]
+     ID: 2345678
      Product: Basecamp 3
   ...
 ```
@@ -166,9 +166,9 @@ Once configured, `auth status` shows your session:
 ```bash
 $ ./bin/basecamp.js auth status
 
-Current Account: poppins
+Current Account: myaccount
 
-  Name: Poppins
+  Name: My Account
   Token: Valid (Expires in 13 days)
   Session: Configured (Last login: 2 hours ago)
 ```
@@ -185,7 +185,7 @@ When session credentials are configured, **inline attachments are automatically 
 
 **CLI Example:**
 ```bash
-$ ./bin/basecamp.js cards get 123456 -p 44773792 --json
+$ ./bin/basecamp.js cards get 123456 -p 12345678 --json
 {
   "card": {
     "title": "Design Review",
@@ -234,7 +234,7 @@ $ ./bin/basecamp.js projects list
 ┌──────────┬─────────────────────────────┬────────┬──────────────┐
 │ Id       │ Name                        │ Status │ Created At   │
 ├──────────┼─────────────────────────────┼────────┼──────────────┤
-│ 44773792 │ Poppins Product Engineering │ active │ Nov 12, 2025 │
+│ 12345678 │ My Project │ active │ Nov 12, 2025 │
 └──────────┴─────────────────────────────┴────────┴──────────────┘
 1 item
 ```
@@ -245,8 +245,8 @@ $ ./bin/basecamp.js projects list --json
 {
   "projects": [
     {
-      "id": 44773792,
-      "name": "Poppins Product Engineering",
+      "id": 12345678,
+      "name": "My Project",
       "status": "active"
     }
   ]
@@ -271,7 +271,7 @@ projects trash <id>
 ./bin/basecamp.js projects list
 
 # Get project with tools/dock info
-./bin/basecamp.js projects get 44773792 --include-dock
+./bin/basecamp.js projects get 12345678 --include-dock
 
 # Create a new project
 ./bin/basecamp.js projects create --name "Q1 Planning" -d "Q1 2026 initiatives"
@@ -303,16 +303,16 @@ todos complete <id> --project <id>
 **Examples:**
 ```bash
 # List incomplete todos
-./bin/basecamp.js todos list -p 44773792 -l 123456
+./bin/basecamp.js todos list -p 12345678 -l 123456
 
 # Create with due date and assignee
-./bin/basecamp.js todos create -p 44773792 -l 123456 \
+./bin/basecamp.js todos create -p 12345678 -l 123456 \
   --content "Review PR" \
   --due 2026-01-20 \
-  --assignees 50431924
+  --assignees 11111111
 
 # Mark complete
-./bin/basecamp.js todos complete 789012 -p 44773792
+./bin/basecamp.js todos complete 789012 -p 12345678
 ```
 
 ---
@@ -328,10 +328,10 @@ todolists create --project <id> --todoset <id> --name <name> [--description <des
 **Examples:**
 ```bash
 # List todo lists (get todoset ID from "projects get <id> --include-dock")
-./bin/basecamp.js todolists list -p 44773792 -t 123456
+./bin/basecamp.js todolists list -p 12345678 -t 123456
 
 # Create a new list
-./bin/basecamp.js todolists create -p 44773792 -t 123456 --name "Sprint 1"
+./bin/basecamp.js todolists create -p 12345678 -t 123456 --name "Sprint 1"
 ```
 
 ---
@@ -350,13 +350,13 @@ messages board --project <id> --board <id>
 **Examples:**
 ```bash
 # Post an announcement
-./bin/basecamp.js messages create -p 44773792 -b 123456 \
+./bin/basecamp.js messages create -p 12345678 -b 123456 \
   --subject "Team Update" \
   --content "<p>Great progress this week!</p>" \
   --status active
 
 # Pin important message
-./bin/basecamp.js messages pin 789012 -p 44773792
+./bin/basecamp.js messages pin 789012 -p 12345678
 ```
 
 ---
@@ -374,7 +374,7 @@ documents trash <id> --project <id>
 **Examples:**
 ```bash
 # Create a document
-./bin/basecamp.js documents create -p 44773792 -v 123456 \
+./bin/basecamp.js documents create -p 12345678 -v 123456 \
   --title "API Documentation" \
   --content "<h1>Getting Started</h1><p>...</p>" \
   --status active
@@ -398,10 +398,10 @@ campfire delete-line --project <id> --campfire <id> --line <id>
 ./bin/basecamp.js campfire list
 
 # Send a message
-./bin/basecamp.js campfire send -p 44773792 -c 123456 -m "Deploying to production!"
+./bin/basecamp.js campfire send -p 12345678 -c 123456 -m "Deploying to production!"
 
 # Get recent messages
-./bin/basecamp.js campfire lines -p 44773792 -c 123456
+./bin/basecamp.js campfire lines -p 12345678 -c 123456
 ```
 
 ---
@@ -430,7 +430,7 @@ schedule info --project <id> --schedule <id>
 **Examples:**
 ```bash
 # Create a meeting
-./bin/basecamp.js schedule create -p 44773792 -s 123456 \
+./bin/basecamp.js schedule create -p 12345678 -s 123456 \
   --summary "Sprint Planning" \
   --starts "2026-01-15T10:00:00Z" \
   --ends "2026-01-15T11:00:00Z" \
@@ -454,15 +454,15 @@ cards table --project <id> --table <id>
 **Examples:**
 ```bash
 # List columns
-./bin/basecamp.js cards columns -p 44773792 -t 123456
+./bin/basecamp.js cards columns -p 12345678 -t 123456
 
 # Create a card
-./bin/basecamp.js cards create -p 44773792 -c 789012 \
+./bin/basecamp.js cards create -p 12345678 -c 789012 \
   --title "Fix login bug" \
   --due 2026-01-20
 
 # Move card to different column
-./bin/basecamp.js cards update 111111 -p 44773792 --column 999999
+./bin/basecamp.js cards update 111111 -p 12345678 --column 999999
 ```
 
 ---
@@ -480,7 +480,7 @@ people project --project <id>
 ./bin/basecamp.js people list
 
 # List project members
-./bin/basecamp.js people project -p 44773792
+./bin/basecamp.js people project -p 12345678
 ```
 
 ---
@@ -491,15 +491,15 @@ Assign people to cards and todos by **ID** or **name**.
 
 **By ID:**
 ```bash
-./bin/basecamp.js cards create -p 44773792 -c 123 -t "Design task" --assignees 1049716126
-./bin/basecamp.js cards update 456 -p 44773792 --assignees 1049716126 1049716127
+./bin/basecamp.js cards create -p 12345678 -c 123 -t "Design task" --assignees 22222222
+./bin/basecamp.js cards update 456 -p 12345678 --assignees 22222222 33333333
 ```
 
 **By Name (CLI resolves to ID automatically):**
 ```bash
-./bin/basecamp.js cards create -p 44773792 -c 123 -t "Design task" --assignees "John Smith"
-./bin/basecamp.js cards update 456 -p 44773792 --assignees "John" "Sarah"
-./bin/basecamp.js todos create -p 44773792 -l 789 -c "Review docs" --assignees "Sarah"
+./bin/basecamp.js cards create -p 12345678 -c 123 -t "Design task" --assignees "John Smith"
+./bin/basecamp.js cards update 456 -p 12345678 --assignees "John" "Sarah"
+./bin/basecamp.js todos create -p 12345678 -l 789 -c "Review docs" --assignees "Sarah"
 ```
 
 **Name Matching:**
@@ -512,12 +512,12 @@ Assign people to cards and todos by **ID** or **name**.
 ```bash
 # If "John" matches multiple people:
 Error: "John" matches multiple people:
-  - John Smith (id: 1049716126)
-  - John Doe (id: 1049716127)
+  - John Smith (id: 22222222)
+  - John Doe (id: 33333333)
 Please be more specific or use the ID directly.
 
 # Force ID or name lookup with prefix:
---assignees "id:1049716126"
+--assignees "id:22222222"
 --assignees "name:John Smith"
 ```
 
@@ -565,7 +565,7 @@ comments trash <id> --project <id>
 **Examples:**
 ```bash
 # Add comment to a todo
-./bin/basecamp.js comments create -p 44773792 -r 123456 \
+./bin/basecamp.js comments create -p 12345678 -r 123456 \
   --content "<p>Looks good to me!</p>"
 ```
 
@@ -589,7 +589,7 @@ uploads download --url <url>
 ./bin/basecamp.js uploads attachment --file ./report.pdf --name report.pdf
 
 # 2. Create upload with the returned SGID
-./bin/basecamp.js uploads create -p 44773792 -v 123456 --attachment <sgid>
+./bin/basecamp.js uploads create -p 12345678 -v 123456 --attachment <sgid>
 ```
 
 ---
@@ -608,7 +608,7 @@ attachments download <url> [--output <filename>]
 ./bin/basecamp.js attachments download "https://storage.3.basecamp.com/..." -o screenshot.png
 
 # Get attachment URLs from a card (look for "attachments" in output)
-./bin/basecamp.js cards get 123456 -p 44773792 --verbose --json
+./bin/basecamp.js cards get 123456 -p 12345678 --verbose --json
 ```
 
 **Note:** Inline attachments require session authentication. See [Session Authentication](#session-authentication-for-inline-attachments) to set up.
@@ -639,7 +639,7 @@ Loaded 65 commands
 Basecamp Interactive Shell
 Type 'help' for commands, 'exit' to quit
 
-basecamp [poppins]>
+basecamp [myaccount]>
 ```
 
 ### Shell Features
@@ -665,18 +665,18 @@ basecamp [poppins]>
 ### Context Example
 
 ```bash
-basecamp [poppins]> use project 44773792
-Context set: Poppins Product Engineering
+basecamp [myaccount]> use project 12345678
+Context set: My Project
 
-basecamp [poppins] Poppins Product Engineering> todolists list -t 123456
+basecamp [myaccount] My Project> todolists list -t 123456
 # No need for -p flag - uses context
 
-basecamp [poppins] Poppins Product Engineering> use todolist 789012
+basecamp [myaccount] My Project> use todolist 789012
 
-basecamp [poppins] .../Sprint 1> todos list
+basecamp [myaccount] .../Sprint 1> todos list
 # No need for -p or -l flags - uses context
 
-basecamp [poppins] .../Sprint 1> todos create --content "New task"
+basecamp [myaccount] .../Sprint 1> todos create --content "New task"
 # Creates in the current project and list
 ```
 
@@ -691,7 +691,7 @@ basecamp [poppins] .../Sprint 1> todos create --content "New task"
 ./bin/basecamp.js projects list --json | jq '.projects[].id'
 
 # Get incomplete todos
-./bin/basecamp.js todos list -p 44773792 -l 123456 --json | \
+./bin/basecamp.js todos list -p 12345678 -l 123456 --json | \
   jq '.[] | select(.completed == false)'
 ```
 
@@ -699,8 +699,8 @@ basecamp [poppins] .../Sprint 1> todos create --content "New task"
 
 ```bash
 # Complete all todos in a list
-for id in $(./bin/basecamp.js todos list -p 44773792 -l 123456 --json | jq -r '.[].id'); do
-  ./bin/basecamp.js todos complete $id -p 44773792
+for id in $(./bin/basecamp.js todos list -p 12345678 -l 123456 --json | jq -r '.[].id'); do
+  ./bin/basecamp.js todos complete $id -p 12345678
 done
 ```
 

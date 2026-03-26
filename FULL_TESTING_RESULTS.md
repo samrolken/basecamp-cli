@@ -4,8 +4,8 @@
 This document tracks comprehensive testing of all 65 converted tools to ensure the BaseTool migration is working correctly across all tool types.
 
 ## Test Environment
-- **Test Project ID**: 42812215
-- **Test Account**: https://3.basecamp.com/5779042/
+- **Test Project ID**: 12345678
+- **Test Account**: https://3.basecamp.com/YOUR_ACCOUNT_ID/
 - **Testing Date**: 2025-06-21
 
 ## Test Categories

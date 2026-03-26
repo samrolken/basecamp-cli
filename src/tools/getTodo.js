@@ -38,7 +38,8 @@ export default class GetTodoTool extends BaseTool {
       'due_on',
       'starts_on',
       'position',
-      'assignees'
+      'assignees',
+      'description'
     ];
   }
 

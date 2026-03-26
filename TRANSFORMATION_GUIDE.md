@@ -18,15 +18,15 @@ By default, transformed responses include only essential fields:
 ### Projects
 ```json
 {
-  "id": 42152641,
-  "name": "CARE / Schnitzer Cares",
+  "id": 12345678,
+  "name": "My Project",
   "description": "Project description...",
   "status": "active",
   "created_at": "2025-05-02T20:16:58.042Z",
   "updated_at": "2025-06-12T15:36:34.778Z",
   "tools": [
     {
-      "id": 8609212501,
+      "id": 98765432,
       "name": "message_board",
       "title": "Message Board",
       "enabled": true,

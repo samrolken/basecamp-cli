@@ -2,7 +2,7 @@
 
 ## Summary
 
-All 32 converted tools have been successfully tested with the new test project (ID: 42812215). The BaseTool response formatting is working excellently across all three modes.
+All 32 converted tools have been successfully tested with a test project. The BaseTool response formatting is working excellently across all three modes.
 
 ## Test Results by Feature
 
