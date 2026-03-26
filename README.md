@@ -30,8 +30,8 @@ A powerful command-line interface and MCP server for Basecamp 3. Manage projects
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/basecamp-mcp.git
-cd basecamp-mcp
+git clone https://github.com/samrolken/basecamp-cli.git
+cd basecamp-cli
 
 # Install dependencies
 npm install
@@ -70,7 +70,7 @@ Save your **Client ID** and **Client Secret**.
 ./bin/basecamp.js projects list
 
 # Use a different account
-./bin/basecamp.js --account digital-counsel projects list
+./bin/basecamp.js --account side-project projects list
 
 # Enter interactive mode
 ./bin/basecamp.js
@@ -104,24 +104,23 @@ When you login, the CLI automatically discovers and adds **all** Basecamp accoun
 $ ./bin/basecamp.js auth login
 # Opens browser for OAuth...
 
-✓ Added 4 accounts:
-  - kennedy-technology
-  - digital-counsel
-  - runway-extenders
-  - poppins
+✓ Added 3 accounts:
+  - acme-corp
+  - side-project
+  - freelance
 
-User: Sam Kennedy
-Email: sam@example.com
+User: Jane Developer
+Email: jane@example.com
 ```
 
 Switch between accounts:
 
 ```bash
 # Use --account flag with any command
-./bin/basecamp.js --account digital-counsel projects list
+./bin/basecamp.js --account side-project projects list
 
 # Or set a different default
-./bin/basecamp.js auth switch digital-counsel
+./bin/basecamp.js auth switch side-project
 ```
 
 ### View Available Accounts
@@ -708,7 +707,7 @@ done
 
 ```bash
 # List projects from all accounts
-for acc in kennedy-technology digital-counsel poppins; do
+for acc in acme-corp side-project freelance; do
   echo "=== $acc ==="
   ./bin/basecamp.js --account $acc projects list
 done
@@ -747,7 +746,7 @@ The MCP server uses the **same authentication infrastructure as the CLI**. This 
 npm start
 
 # Use specific account
-BASECAMP_ACCOUNT=digital-counsel npm start
+BASECAMP_ACCOUNT=side-project npm start
 
 # Legacy .env mode (still works)
 # Just have BASECAMP_ACCOUNT_ID and BASECAMP_ACCESS_TOKEN in .env
